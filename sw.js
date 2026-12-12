@@ -1,9 +1,21 @@
 const prefix='scoreflow-public-'+self.registration.scope+'-'
-const version=prefix+'cea95c2f9141'
+const version=prefix+'e99401609082'
+const release='1.0.2'
+self.addEventListener('message',event=>{
+ if(event.data==='version')event.source?.postMessage({type:'version',release})
+})
 const shell=['index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png']
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(version)
- await cache.addAll(shell.map(path=>new Request(new URL(path,self.registration.scope),{cache:'reload'})))
+ await Promise.all(shell.map(async path=>{
+  const key=new URL(path,self.registration.scope).href
+  const res=await fetch(key+'?build=e99401609082',{cache:'no-store'})
+  if(!res.ok)throw Error(path)
+  if(path==='index.html'&&!(await res.clone().text()).includes('"release": "'+release+'"')){
+   throw Error('Inconsistent release')
+  }
+  await cache.put(key,res)
+ }))
  await self.skipWaiting()
 })()))
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
