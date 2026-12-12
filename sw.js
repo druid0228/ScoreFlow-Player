@@ -1,5 +1,5 @@
 const prefix='scoreflow-public-'+self.registration.scope+'-'
-const version=prefix+'e99401609082'
+const version=prefix+'037a3ebf3e3c'
 const release='1.0.2'
 self.addEventListener('message',event=>{
  if(event.data==='version')event.source?.postMessage({type:'version',release})
@@ -9,7 +9,7 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(version)
  await Promise.all(shell.map(async path=>{
   const key=new URL(path,self.registration.scope).href
-  const res=await fetch(key+'?build=e99401609082',{cache:'no-store'})
+  const res=await fetch(key+'?build=037a3ebf3e3c',{cache:'no-store'})
   if(!res.ok)throw Error(path)
   if(path==='index.html'&&!(await res.clone().text()).includes('"release": "'+release+'"')){
    throw Error('Inconsistent release')
@@ -26,6 +26,18 @@ self.addEventListener('fetch',event=>{
  const url=new URL(event.request.url)
  if(event.request.method!=='GET'||!url.href.startsWith(self.registration.scope))return
  const path=url.href.slice(self.registration.scope.length).split('?')[0]||'index.html'
+ // Older workers never cached this route. Always go online first for an install QR.
+ if(path==='install.html'){
+  event.respondWith((async()=>{
+   try{
+    const response=await fetch(event.request,{cache:'no-store'})
+    if(response.ok)return response
+   }catch{}
+   const cache=await caches.open(version)
+   return await cache.match(new URL('index.html',self.registration.scope).href)||Response.error()
+  })())
+  return
+ }
  if(!shell.includes(path))return
  event.respondWith((async()=>{
   const cache=await caches.open(version)
