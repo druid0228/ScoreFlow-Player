@@ -1,5 +1,5 @@
 const prefix='scoreflow-public-'+self.registration.scope+'-'
-const version=prefix+'fc0e0c8ba122'
+const version=prefix+'cea95c2f9141'
 const shell=['index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png']
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(version)
