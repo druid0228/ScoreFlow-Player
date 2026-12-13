@@ -1,6 +1,6 @@
 const prefix='scoreflow-public-'+self.registration.scope+'-'
-const version=prefix+'b40aa777d784'
-const release='1.0.3'
+const version=prefix+'1911b0ac5252'
+const release='1.0.5'
 self.addEventListener('message',event=>{
  if(event.data==='version')event.source?.postMessage({type:'version',release})
 })
@@ -9,7 +9,7 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(version)
  await Promise.all(shell.map(async path=>{
   const key=new URL(path,self.registration.scope).href
-  const res=await fetch(key+'?build=b40aa777d784',{cache:'no-store'})
+  const res=await fetch(key+'?build=1911b0ac5252',{cache:'no-store'})
   if(!res.ok)throw Error(path)
   if(path==='index.html'&&!(await res.clone().text()).includes('"release": "'+release+'"')){
    throw Error('Inconsistent release')
